@@ -231,7 +231,6 @@ esm-sql-analytics/
 └── sql/
     ├── 01_schema.sql
     ├── 02_seed_data.sql
-    ├── 02b_additional_tickets.sql
     ├── 03_analysis.sql
     └── 04_views.sql
 ```
@@ -253,12 +252,6 @@ Defines:
 ### `02_seed_data.sql`
 
 Populates the initial lookup data, users, team memberships, and starter ticket dataset.
-
-### `02b_additional_tickets.sql`
-
-Adds additional synthetic ticket records to expand the analytical dataset to 50 tickets.
-
-This file is maintained separately during development to allow incremental data generation.
 
 ### `03_analysis.sql`
 
