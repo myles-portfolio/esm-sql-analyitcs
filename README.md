@@ -2,11 +2,11 @@
 
 ## Overview
 
-This project is a PostgreSQL-based analytics database designed to simulate enterprise service management operations.
+Enterprise Service Management SQL Analytics is a PostgreSQL database project modeling service management operations across tickets, users, support teams, configuration items, issue classifications, priorities, statuses, and service-level targets.
 
-The database models service tickets, users, support teams, configuration items, issue classifications, priorities, ticket statuses, and service-level targets. It supports SQL-based analysis of ticket volume, backlog, resolution performance, assignment patterns, and SLA compliance.
+The project demonstrates relational database design, data integrity enforcement, operational analytics, SLA measurement, reusable reporting views, Common Table Expressions, and SQL window functions using a synthetic enterprise service management dataset.
 
-The project was built as a hands-on SQL learning exercise focused on relational database design, data integrity, analytical querying, reusable views, and operational reporting.
+It supports analysis of ticket volume, backlog, resolution performance, assignment patterns, aging, and SLA compliance.
 
 ## Objectives
 
