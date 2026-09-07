@@ -331,3 +331,130 @@ LEFT JOIN teams tm
     ON t.assigned_team_id = tm.team_id
 WHERE ts.is_closed_status = FALSE
 ORDER BY ticket_age DESC;
+
+-- ============================================================
+-- Q18: Which issue types have more than 2 tickets?
+-- ============================================================
+
+SELECT
+    it.issue_type_name,
+    COUNT(t.ticket_id) AS ticket_count
+FROM tickets t
+JOIN issue_types it
+    ON t.issue_type_id = it.issue_type_id
+GROUP BY it.issue_type_name
+HAVING COUNT(t.ticket_id) >2
+ORDER BY ticket_count DESC;
+
+-- ============================================================
+-- Q19: Which assigned teams have more than 3 unresolved tickets?
+-- ============================================================
+
+SELECT
+    tm.team_name,
+    COUNT(t.ticket_id) AS unresolved_ticket_count
+FROM tickets t
+JOIN teams tm
+    ON t.assigned_team_id = tm.team_id
+WHERE t.ticket_status_id IN (
+    SELECT ticket_status_id
+    FROM ticket_statuses
+    WHERE is_closed_status = FALSE
+)
+GROUP BY tm.team_name
+HAVING COUNT(t.ticket_id) > 3
+ORDER BY unresolved_ticket_count DESC;
+
+-- ============================================================
+-- Q20: Which resolved tickets took longer than the average
+-- resolution time across all resolved tickets?
+-- ============================================================
+
+SELECT
+    t.issue_title,
+    t.resolved_at - t.created_at AS actual_resolution_time
+FROM tickets t
+WHERE t.resolved_at IS NOT NULL
+  AND t.resolved_at - t.created_at > (
+      SELECT AVG(t2.resolved_at - t2.created_at)
+      FROM tickets t2
+      WHERE t2.resolved_at IS NOT NULL
+  )
+ORDER BY actual_resolution_time DESC;
+
+-- ============================================================
+-- Q21: Which agents have resolved more tickets than the
+-- average number resolved by agents on their assigned team?
+-- ============================================================
+
+SELECT
+    a.first_name || ' ' || a.last_name AS assigned_agent,
+    tm.team_name,
+    COUNT(t.ticket_id) AS resolved_ticket_count
+FROM tickets t
+JOIN users a
+    ON t.assigned_agent_id = a.user_id
+JOIN teams tm
+    ON t.assigned_team_id = tm.team_id
+WHERE t.resolved_at IS NOT NULL
+GROUP BY
+    a.user_id,
+    a.first_name,
+    a.last_name,
+    tm.team_id,
+    tm.team_name
+HAVING COUNT(t.ticket_id) > (
+    SELECT AVG(agent_ticket_count)
+    FROM (
+        SELECT
+            t2.assigned_agent_id,
+            COUNT(*) AS agent_ticket_count
+        FROM tickets t2
+        WHERE t2.resolved_at IS NOT NULL
+          AND t2.assigned_agent_id IS NOT NULL
+          AND t2.assigned_team_id = tm.team_id
+        GROUP BY t2.assigned_agent_id
+    ) team_agent_counts
+)
+ORDER BY
+    tm.team_name,
+    resolved_ticket_count DESC;
+
+-- ============================================================
+-- Q22: Which teams currently have at least one unresolved
+-- Critical ticket?
+-- ============================================================
+
+SELECT
+    tm.team_name
+FROM teams tm
+WHERE EXISTS (
+    SELECT 1
+    FROM tickets t
+    JOIN ticket_priorities tp
+        ON t.ticket_priority_id = tp.ticket_priority_id
+    JOIN ticket_statuses ts
+        ON t.ticket_status_id = ts.ticket_status_id
+    WHERE t.assigned_team_id = tm.team_id
+      AND tp.ticket_priority_name = 'Critical'
+      AND ts.is_closed_status = FALSE
+)
+ORDER BY tm.team_name;
+
+-- ============================================================
+-- Q23: Which users have never submitted a ticket?
+-- ============================================================
+
+SELECT
+    u.first_name || ' ' || u.last_name AS user_name,
+    u.department,
+    u.platform_role
+FROM users u
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM tickets t
+    WHERE t.requestor_id = u.user_id
+)
+ORDER BY
+    u.last_name,
+    u.first_name;
